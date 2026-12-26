@@ -1,0 +1,161 @@
+<?xml version="1.0" encoding="utf-8"?>
+<Defs>
+  <AbilityDef Name="OA_AbilityBase" Abstract="True">
+    <abilityClass>OmnipotentArtifact.SovereignAbility</abilityClass>
+    <displayGizmoWhileUndrafted>true</displayGizmoWhileUndrafted>
+    <disableGizmoWhileUndrafted>false</disableGizmoWhileUndrafted>
+    <casterMustBeCapableOfViolence>false</casterMustBeCapableOfViolence>
+    <showPsycastEffects>false</showPsycastEffects>
+    <hostile>false</hostile>
+    <iconPath>Things/Item/Special/PsylinkNeuroformer</iconPath>
+    <verbProperties>
+      <verbClass>Verb_CastAbility</verbClass>
+      <warmupTime>0</warmupTime>
+      <range>1500</range>
+      <requireLineOfSight>false</requireLineOfSight>
+      <drawAimPie>false</drawAimPie>
+      <targetParams>
+        <canTargetAnimals>true</canTargetAnimals>
+        <canTargetMechs>true</canTargetMechs>
+        <canTargetHumans>true</canTargetHumans>
+      </targetParams>
+    </verbProperties>
+  </AbilityDef>
+  <AbilityDef ParentName="OA_AbilityBase">
+    <defName>OA_CreateAnything</defName>
+    <label>create anything</label>
+    <description>Open a searchable item catalog and choose a stack to create at the caster's feet.</description>
+    <gizmoClass>OmnipotentArtifact.Command_ArtifactCatalog</gizmoClass>
+    <targetRequired>false</targetRequired>
+  </AbilityDef>
+  <AbilityDef ParentName="OA_AbilityBase">
+    <defName>OA_WorldTeleport</defName>
+    <label>world teleport</label>
+    <description>Travel instantly to another map, or create a temporary camp on a free surface tile.</description>
+    <abilityClass>OmnipotentArtifact.WorldTeleportAbility</abilityClass>
+    <targetWorldCell>true</targetWorldCell>
+    <showGizmoOnWorldView>true</showGizmoOnWorldView>
+    <comps>
+      <li Class="CompProperties_AbilityEffect"><compClass>OmnipotentArtifact.TeleportTargetEffect</compClass></li>
+    </comps>
+  </AbilityDef>
+  <AbilityDef ParentName="OA_AbilityBase">
+    <defName>OA_AbsoluteStun</defName>
+    <label>absolute stun</label>
+    <description>Paralyze a target pawn for 60 in-game seconds regardless of psychic sensitivity.</description>
+    <comps>
+      <li Class="CompProperties_AbilityEffect"><compClass>OmnipotentArtifact.AbsoluteStunEffect</compClass></li>
+    </comps>
+  </AbilityDef>
+  <AbilityDef ParentName="OA_AbilityBase">
+    <defName>OA_ConvertAllegiance</defName>
+    <label>convert allegiance</label>
+    <description>Bring a hostile human, animal, or mechanoid into the player faction.</description>
+    <comps>
+      <li Class="CompProperties_AbilityEffect"><compClass>OmnipotentArtifact.ConvertAllegianceEffect</compClass></li>
+    </comps>
+  </AbilityDef>
+  <AbilityDef ParentName="OA_AbilityBase">
+    <defName>OA_CompleteRestoration</defName>
+    <label>complete restoration</label>
+    <description>Restore a pawn's body and needs without removing beneficial effects. The implant bearer still needs normal sleep.</description>
+    <verbProperties><targetParams><canTargetSelf>true</canTargetSelf></targetParams></verbProperties>
+    <comps>
+      <li Class="CompProperties_AbilityEffect"><compClass>OmnipotentArtifact.CompleteRestorationEffect</compClass></li>
+    </comps>
+  </AbilityDef>
+  <AbilityDef ParentName="OA_AbilityBase">
+    <defName>OA_ReverseAge</defName>
+    <label>reverse age</label>
+    <description>Reduce biological age by ten years without making the pawn younger than adulthood.</description>
+    <verbProperties><targetParams><canTargetSelf>true</canTargetSelf></targetParams></verbProperties>
+    <comps>
+      <li Class="CompProperties_AbilityEffect"><compClass>OmnipotentArtifact.ReverseAgeEffect</compClass></li>
+    </comps>
+  </AbilityDef>
+  <AbilityDef ParentName="OA_AbilityBase">
+    <defName>OA_DeployDropRobot</defName>
+    <label>deploy drop robot</label>
+    <description>Drop an autonomous synthetic worker that shuts down after seven in-game days.</description>
+    <verbProperties>
+      <targetParams>
+        <canTargetLocations>true</canTargetLocations>
+        <canTargetPawns>false</canTargetPawns>
+      </targetParams>
+    </verbProperties>
+    <comps>
+      <li Class="CompProperties_AbilityEffect"><compClass>OmnipotentArtifact.DeployDropRobotEffect</compClass></li>
+    </comps>
+  </AbilityDef>
+  <AbilityDef ParentName="OA_AbilityBase">
+    <defName>OA_Superman</defName>
+    <label>superman</label>
+    <description>Greatly increase melee power, speed, and senses for one in-game minute.</description>
+    <targetRequired>false</targetRequired>
+    <verbProperties><targetParams><canTargetSelf>true</canTargetSelf></targetParams></verbProperties>
+    <comps>
+      <li Class="CompProperties_AbilityGiveHediff">
+        <compClass>CompAbilityEffect_GiveHediff</compClass>
+        <hediffDef>OA_SupermanBoost</hediffDef>
+        <durationSecondsOverride>60</durationSecondsOverride>
+        <onlyApplyToSelf>true</onlyApplyToSelf>
+        <replaceExisting>true</replaceExisting>
+      </li>
+    </comps>
+  </AbilityDef>
+
+  <HediffDef>
+    <defName>OA_SupermanBoost</defName>
+    <label>superman</label>
+    <description>Temporary amplification of combat ability and physical capacities.</description>
+    <hediffClass>HediffWithComps</hediffClass>
+    <isBad>false</isBad>
+    <duplicationAllowed>false</duplicationAllowed>
+    <comps>
+      <li Class="HediffCompProperties_Disappears">
+        <disappearsAfterTicks>3600</disappearsAfterTicks>
+        <showRemainingTime>true</showRemainingTime>
+      </li>
+    </comps>
+    <stages>
+      <li>
+        <statOffsets>
+          <MeleeHitChance>0.5</MeleeHitChance>
+          <MeleeDodgeChance>0.5</MeleeDodgeChance>
+        </statOffsets>
+        <capMods>
+          <li><capacity>Consciousness</capacity><offset>0.5</offset></li>
+          <li><capacity>Moving</capacity><postFactor>2</postFactor></li>
+          <li><capacity>Manipulation</capacity><postFactor>2</postFactor></li>
+          <li><capacity>Sight</capacity><postFactor>2</postFactor></li>
+        </capMods>
+      </li>
+    </stages>
+  </HediffDef>
+
+  <PawnKindDef>
+    <defName>OA_AuxiliaryRobot</defName>
+    <label>auxiliary robot</label>
+    <race>Human</race>
+    <combatPower>60</combatPower>
+    <defaultFactionDef>PlayerColony</defaultFactionDef>
+    <showInDebugSpawner>false</showInDebugSpawner>
+    <initialResistanceRange>0~0</initialResistanceRange>
+    <initialWillRange>0~0</initialWillRange>
+  </PawnKindDef>
+
+  <XenotypeDef>
+    <defName>OA_AuxiliaryXenoform</defName>
+    <label>auxiliary xenoform</label>
+    <description>An android-like frame with silver-gray skin and gray eyes. Its humanlike shape lets it use colony tools, weapons, and armor.</description>
+    <descriptionShort>A silver-gray, humanlike chassis built for colony work and combat.</descriptionShort>
+    <iconPath>UI/Icons/Xenotypes/Genie</iconPath>
+    <factionlessGenerationWeight>0</factionlessGenerationWeight>
+    <genes>
+      <li>Skin_LightGray</li>
+      <li>Eyes_Gray</li>
+      <li>Hair_BaldOnly</li>
+      <li>Beard_NoBeardOnly</li>
+    </genes>
+  </XenotypeDef>
+</Defs>

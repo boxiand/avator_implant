@@ -1,0 +1,74 @@
+<?xml version="1.0" encoding="utf-8"?>
+<Defs>
+  <ThingDef>
+    <defName>OA_SovereignImplant</defName>
+    <label>sovereign archotech implant</label>
+    <description>A singular archotech device that binds permanently to one colonist and shields them from harm. Right-click with a player-controlled colonist to install it.</description>
+    <thingClass>ThingWithComps</thingClass>
+    <category>Item</category>
+    <drawerType>MapMeshOnly</drawerType>
+    <techLevel>Archotech</techLevel>
+    <useHitPoints>false</useHitPoints>
+    <selectable>true</selectable>
+    <altitudeLayer>Item</altitudeLayer>
+    <pathCost>14</pathCost>
+    <alwaysHaulable>true</alwaysHaulable>
+    <stackLimit>1</stackLimit>
+    <tradeability>None</tradeability>
+    <descriptionHyperlinks>
+      <HediffDef>OA_SovereignImplantHediff</HediffDef>
+    </descriptionHyperlinks>
+    <statBases>
+      <Mass>1</Mass>
+      <MarketValue>2600</MarketValue>
+    </statBases>
+    <graphicData>
+      <texPath>Things/Item/Special/PsylinkNeuroformer</texPath>
+      <graphicClass>Graphic_Single</graphicClass>
+    </graphicData>
+    <comps>
+      <li Class="CompProperties_Usable">
+        <useJob>UseItem</useJob>
+        <useLabel>Install {0_label}</useLabel>
+      </li>
+      <li Class="CompProperties_UseEffect">
+        <compClass>OmnipotentArtifact.CompInstallSovereignImplant</compClass>
+      </li>
+      <li Class="CompProperties_Forbiddable" />
+    </comps>
+  </ThingDef>
+
+  <HediffDef ParentName="ImplantHediffBase">
+    <defName>OA_SovereignImplantHediff</defName>
+    <label>sovereign archotech implant</label>
+    <description>A permanent bond that shields its bearer from harm and restores their body.</description>
+    <isBad>false</isBad>
+    <duplicationAllowed>false</duplicationAllowed>
+    <keepOnBodyPartRestoration>true</keepOnBodyPartRestoration>
+    <comps>
+      <li Class="HediffCompProperties_GiveAbility">
+        <abilityDefs>
+          <li>OA_WorldTeleport</li>
+          <li>OA_AbsoluteStun</li>
+          <li>OA_ConvertAllegiance</li>
+          <li>OA_CompleteRestoration</li>
+          <li>OA_ReverseAge</li>
+          <li>OA_DeployDropRobot</li>
+          <li>OA_Superman</li>
+          <li>OA_CreateAnything</li>
+        </abilityDefs>
+      </li>
+    </comps>
+    <stages>
+      <li>
+        <statOffsets>
+          <ComfyTemperatureMin>-1000</ComfyTemperatureMin>
+          <ComfyTemperatureMax>1000</ComfyTemperatureMax>
+          <ToxicResistance>1</ToxicResistance>
+          <VacuumResistance>1</VacuumResistance>
+          <GlobalLearningFactor>0.75</GlobalLearningFactor>
+        </statOffsets>
+      </li>
+    </stages>
+  </HediffDef>
+</Defs>

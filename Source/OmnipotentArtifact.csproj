@@ -1,0 +1,22 @@
+<Project Sdk="Microsoft.NET.Sdk">
+  <PropertyGroup>
+    <TargetFramework>net10.0</TargetFramework>
+    <AssemblyName>OmnipotentArtifact</AssemblyName>
+    <RootNamespace>OmnipotentArtifact</RootNamespace>
+    <AppendTargetFrameworkToOutputPath>false</AppendTargetFrameworkToOutputPath>
+    <OutputPath>../Assemblies/</OutputPath>
+    <RimWorldManagedDir Condition="'$(RimWorldManagedDir)' == ''">$(MSBuildThisFileDirectory)../../../Contents/MacOS</RimWorldManagedDir>
+    <HarmonyDir Condition="'$(HarmonyDir)' == ''">$(MSBuildThisFileDirectory)../../../../../../workshop/content/294100/2009463077/1.7/Assemblies</HarmonyDir>
+  </PropertyGroup>
+  <ItemGroup>
+    <Reference Include="Assembly-CSharp" HintPath="$(RimWorldManagedDir)/Assembly-CSharp.dll" Private="false" />
+    <Reference Include="UnityStubs" HintPath="$(RimWorldManagedDir)/UnityStubs.dll" Private="false" />
+    <Reference Include="0Harmony" HintPath="$(HarmonyDir)/0Harmony.dll" Private="false" />
+  </ItemGroup>
+  <Target Name="ValidateRimWorldReferences" BeforeTargets="ResolveAssemblyReferences">
+    <Error Condition="!Exists('$(RimWorldManagedDir)/Assembly-CSharp.dll') Or !Exists('$(RimWorldManagedDir)/UnityStubs.dll')"
+           Text="Set RimWorldManagedDir to the RimWorld 1.7 directory containing Assembly-CSharp.dll and UnityStubs.dll." />
+    <Error Condition="!Exists('$(HarmonyDir)/0Harmony.dll')"
+           Text="Set HarmonyDir to the Harmony 1.7 Assemblies directory." />
+  </Target>
+</Project>

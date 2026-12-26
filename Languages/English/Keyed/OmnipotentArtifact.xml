@@ -1,0 +1,22 @@
+<?xml version="1.0" encoding="utf-8"?>
+<LanguageData>
+  <OA_DeliveryLabel>Sovereign Archotech Implant</OA_DeliveryLabel>
+  <OA_DeliveryText>An orbital drop pod has delivered the only Sovereign Archotech Implant. Select a colonist and right-click the implant to install it permanently.</OA_DeliveryText>
+  <OA_InstallColonistOnly>Only a player-controlled colonist can install the implant.</OA_InstallColonistOnly>
+  <OA_InstallUnique>This is not the unbound Sovereign Archotech Implant for this world.</OA_InstallUnique>
+  <OA_InstallNoBrain>The implant cannot locate a brain.</OA_InstallNoBrain>
+  <OA_Installed>The Sovereign Archotech Implant has bonded to {0}.</OA_Installed>
+  <OA_Resurrected>The Sovereign Archotech Implant has revived {0}.</OA_Resurrected>
+  <OA_RequiresMap>The implant bearer must be on a map to create items.</OA_RequiresMap>
+  <OA_OnlyBearerCanCast>Only the colonist carrying the Sovereign Archotech Implant can use this ability.</OA_OnlyBearerCanCast>
+  <OA_CatalogTitle>Create Anything: select an item to spawn a full stack</OA_CatalogTitle>
+  <OA_CatalogCount>Items found: {0}</OA_CatalogCount>
+  <OA_CatalogUnavailable>This item cannot be created here.</OA_CatalogUnavailable>
+  <OA_NoSpawnSpace>There is not enough space to drop this item.</OA_NoSpawnSpace>
+  <OA_InvalidPawnTarget>This ability cannot affect that pawn.</OA_InvalidPawnTarget>
+  <OA_InvalidDestination>No safe teleport destination is available there.</OA_InvalidDestination>
+  <OA_NoDropSpace>Select an unblocked cell without a thick roof.</OA_NoDropSpace>
+  <OA_AuxiliaryName>Auxiliary {0}</OA_AuxiliaryName>
+  <OA_RobotShutdown>{0} has completed its service and shut down.</OA_RobotShutdown>
+  <OA_RobotServiceRemaining>Time remaining: {0}</OA_RobotServiceRemaining>
+</LanguageData>
