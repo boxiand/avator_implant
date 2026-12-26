@@ -3,6 +3,7 @@ using System.Collections.Generic;
 using HarmonyLib;
 using RimWorld;
 using RimWorld.Planet;
+using UnityEngine;
 using Verse;
 
 namespace OmnipotentArtifact;
@@ -45,6 +46,11 @@ public sealed class DropRobotService : GameComponent
         }
         return null;
     }
+
+    internal static string GetCountdown(Pawn pawn) =>
+        IsRobot(pawn) && Verse.Current.Game?.GetComponent<DropRobotService>().GetRemainingTicks(pawn) is int ticks
+            ? "OA_RobotServiceRemaining".Translate(ticks.ToStringTicksToPeriod(allowSeconds: true, allowYears: false)).ToString()
+            : null;
 
     public override void ExposeData()
     {
@@ -131,13 +137,51 @@ internal static class RobotServiceInspect
 {
     private static void Postfix(Pawn __instance, ref string __result)
     {
-        if (!DropRobotService.IsRobot(__instance)
-            || Verse.Current.Game?.GetComponent<DropRobotService>().GetRemainingTicks(__instance) is not int ticks)
-            return;
+        if (DropRobotService.GetCountdown(__instance) is string line)
+            __result = string.IsNullOrEmpty(__result) ? line : __result.TrimEnd() + "\n" + line;
+    }
+}
 
-        string remaining = ticks.ToStringTicksToPeriod(allowSeconds: true, allowYears: false);
-        string serviceLine = "OA_RobotServiceRemaining".Translate(remaining);
-        __result = string.IsNullOrEmpty(__result) ? serviceLine : __result.TrimEnd() + "\n" + serviceLine;
+[HarmonyPatch(typeof(Pawn), nameof(Pawn.GetGizmos))]
+internal static class RobotServiceGizmos
+{
+    private static IEnumerable<Gizmo> Postfix(IEnumerable<Gizmo> values, Pawn __instance)
+    {
+        foreach (Gizmo gizmo in values)
+            yield return gizmo;
+
+        if (DropRobotService.GetCountdown(__instance) != null)
+            yield return new RobotServiceCountdown(__instance);
+    }
+}
+
+internal sealed class RobotServiceCountdown : Gizmo
+{
+    private readonly Pawn robot;
+
+    internal RobotServiceCountdown(Pawn robot)
+    {
+        this.robot = robot;
+        Order = -99f;
+    }
+
+    internal string Label => DropRobotService.GetCountdown(robot);
+
+    public override float GetWidth(float maxWidth) => Math.Min(150f, maxWidth);
+
+    public override GizmoResult GizmoOnGUI(Vector2 topLeft, float maxWidth, GizmoRenderParms parms)
+    {
+        Rect rect = new(topLeft.x, topLeft.y, GetWidth(maxWidth), 75f);
+        Widgets.DrawWindowBackground(rect);
+
+        GameFont font = Text.Font;
+        TextAnchor anchor = Text.Anchor;
+        Text.Font = GameFont.Small;
+        Text.Anchor = TextAnchor.MiddleCenter;
+        Widgets.Label(rect.ContractedBy(6f), Label ?? "");
+        Text.Anchor = anchor;
+        Text.Font = font;
+        return new GizmoResult(GizmoState.Clear);
     }
 }
 

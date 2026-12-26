@@ -263,9 +263,13 @@ public sealed class ImplantSmokeTests : GameComponent
             string expectedLine = "OA_RobotServiceRemaining".Translate(oneHour);
             Require(robot.GetInspectString().Contains(expectedLine) && !pawn.GetInspectString().Contains(expectedLine),
                 "The selection inspector did not show the remaining service time only on the robot.");
+            RobotServiceCountdown countdown = robot.GetGizmos().OfType<RobotServiceCountdown>().SingleOrDefault();
+            Require(countdown?.Label == expectedLine && !pawn.GetGizmos().OfType<RobotServiceCountdown>().Any(),
+                "The selection bar did not show the remaining service time only on the robot.");
             Find.TickManager.DebugSetTicksGame(retirement - 1);
             service.GameComponentTick();
-            Require(!robot.Destroyed, "The robot shut down before its timer expired.");
+            Require(!robot.Destroyed && countdown.Label != expectedLine,
+                "The selection countdown did not update or the robot shut down before its timer expired.");
             Find.TickManager.DebugSetTicksGame(retirement);
             service.GameComponentTick();
         }
@@ -362,7 +366,8 @@ public sealed class ImplantSmokeTests : GameComponent
         Require(bearer.GetPsylinkLevel() == 6, "Reload did not initialize the bearer's full Psylink.");
         Pawn robot = Find.Maps.SelectMany(map => map.mapPawns.FreeColonistsSpawned).Single(DropRobotService.IsRobot);
         Require(HasXenogenePower(robot) && robot.equipment.Primary != null
-            && Current.Game.GetComponent<DropRobotService>().GetRemainingTicks(robot) > 0,
+            && Current.Game.GetComponent<DropRobotService>().GetRemainingTicks(robot) > 0
+            && robot.GetGizmos().OfType<RobotServiceCountdown>().Any(),
             "Reload did not retain the auxiliary's power, gear, and service timer.");
     }
 

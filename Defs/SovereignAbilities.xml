@@ -7,7 +7,6 @@
     <casterMustBeCapableOfViolence>false</casterMustBeCapableOfViolence>
     <showPsycastEffects>false</showPsycastEffects>
     <hostile>false</hostile>
-    <iconPath>Things/Item/Special/PsylinkNeuroformer</iconPath>
     <verbProperties>
       <verbClass>Verb_CastAbility</verbClass>
       <warmupTime>0</warmupTime>
@@ -24,6 +23,7 @@
   <AbilityDef ParentName="OA_AbilityBase">
     <defName>OA_CreateAnything</defName>
     <label>create anything</label>
+    <iconPath>UI/Abilities/Chunkskip</iconPath>
     <description>Open a searchable item catalog and choose a stack to create at the caster's feet.</description>
     <gizmoClass>OmnipotentArtifact.Command_ArtifactCatalog</gizmoClass>
     <targetRequired>false</targetRequired>
@@ -31,6 +31,7 @@
   <AbilityDef ParentName="OA_AbilityBase">
     <defName>OA_WorldTeleport</defName>
     <label>world teleport</label>
+    <iconPath>UI/Abilities/Farskip</iconPath>
     <description>Travel instantly to another map, or create a temporary camp on a free surface tile.</description>
     <abilityClass>OmnipotentArtifact.WorldTeleportAbility</abilityClass>
     <targetWorldCell>true</targetWorldCell>
@@ -42,6 +43,7 @@
   <AbilityDef ParentName="OA_AbilityBase">
     <defName>OA_AbsoluteStun</defName>
     <label>absolute stun</label>
+    <iconPath>UI/Abilities/Stun</iconPath>
     <description>Paralyze a target pawn for 60 in-game seconds regardless of psychic sensitivity.</description>
     <comps>
       <li Class="CompProperties_AbilityEffect"><compClass>OmnipotentArtifact.AbsoluteStunEffect</compClass></li>
@@ -50,6 +52,7 @@
   <AbilityDef ParentName="OA_AbilityBase">
     <defName>OA_ConvertAllegiance</defName>
     <label>convert allegiance</label>
+    <iconPath>UI/Abilities/WordOfTrust</iconPath>
     <description>Bring a hostile human, animal, or mechanoid into the player faction.</description>
     <comps>
       <li Class="CompProperties_AbilityEffect"><compClass>OmnipotentArtifact.ConvertAllegianceEffect</compClass></li>
@@ -58,6 +61,7 @@
   <AbilityDef ParentName="OA_AbilityBase">
     <defName>OA_CompleteRestoration</defName>
     <label>complete restoration</label>
+    <iconPath>UI/Abilities/UnnaturalHealing</iconPath>
     <description>Restore a pawn's body and needs without removing beneficial effects. The implant bearer still needs normal sleep.</description>
     <verbProperties><targetParams><canTargetSelf>true</canTargetSelf></targetParams></verbProperties>
     <comps>
@@ -67,6 +71,7 @@
   <AbilityDef ParentName="OA_AbilityBase">
     <defName>OA_ReverseAge</defName>
     <label>reverse age</label>
+    <iconPath>UI/PsychicRituals/PsychicRitual_Chronophagy</iconPath>
     <description>Reduce biological age by ten years without making the pawn younger than adulthood.</description>
     <verbProperties><targetParams><canTargetSelf>true</canTargetSelf></targetParams></verbProperties>
     <comps>
@@ -76,6 +81,7 @@
   <AbilityDef ParentName="OA_AbilityBase">
     <defName>OA_DeployDropRobot</defName>
     <label>deploy drop robot</label>
+    <iconPath>UI/Commands/CallDropPods</iconPath>
     <description>Drop an autonomous synthetic worker that shuts down after seven in-game days.</description>
     <verbProperties>
       <targetParams>
@@ -90,6 +96,7 @@
   <AbilityDef ParentName="OA_AbilityBase">
     <defName>OA_Superman</defName>
     <label>superman</label>
+    <iconPath>UI/Abilities/GhoulFrenzy</iconPath>
     <description>Greatly increase melee power, speed, and senses for one in-game minute.</description>
     <targetRequired>false</targetRequired>
     <verbProperties><targetParams><canTargetSelf>true</canTargetSelf></targetParams></verbProperties>
