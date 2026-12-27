@@ -32,13 +32,11 @@
     <defName>OA_WorldTeleport</defName>
     <label>world teleport</label>
     <iconPath>UI/Abilities/Farskip</iconPath>
-    <description>Travel instantly to another map, or create a temporary camp on a free surface tile.</description>
+    <description>Teleport to an exact cell on this map, or choose another map or a free surface tile from the world map.</description>
     <abilityClass>OmnipotentArtifact.WorldTeleportAbility</abilityClass>
+    <gizmoClass>OmnipotentArtifact.Command_ArtifactMap</gizmoClass>
     <targetWorldCell>true</targetWorldCell>
     <showGizmoOnWorldView>true</showGizmoOnWorldView>
-    <comps>
-      <li Class="CompProperties_AbilityEffect"><compClass>OmnipotentArtifact.TeleportTargetEffect</compClass></li>
-    </comps>
   </AbilityDef>
   <AbilityDef ParentName="OA_AbilityBase">
     <defName>OA_AbsoluteStun</defName>
@@ -82,16 +80,11 @@
     <defName>OA_DeployDropRobot</defName>
     <label>deploy drop robot</label>
     <iconPath>UI/Commands/CallDropPods</iconPath>
-    <description>Drop an autonomous synthetic worker that shuts down after seven in-game days.</description>
-    <verbProperties>
-      <targetParams>
-        <canTargetLocations>true</canTargetLocations>
-        <canTargetPawns>false</canTargetPawns>
-      </targetParams>
-    </verbProperties>
-    <comps>
-      <li Class="CompProperties_AbilityEffect"><compClass>OmnipotentArtifact.DeployDropRobotEffect</compClass></li>
-    </comps>
+    <description>Pick a cell on this map or another site to drop an autonomous synthetic worker that shuts down after seven in-game days.</description>
+    <abilityClass>OmnipotentArtifact.DeployDropRobotAbility</abilityClass>
+    <gizmoClass>OmnipotentArtifact.Command_ArtifactMap</gizmoClass>
+    <targetWorldCell>true</targetWorldCell>
+    <showGizmoOnWorldView>true</showGizmoOnWorldView>
   </AbilityDef>
   <AbilityDef ParentName="OA_AbilityBase">
     <defName>OA_Superman</defName>

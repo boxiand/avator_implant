@@ -14,7 +14,13 @@
   <OA_CatalogUnavailable>This item cannot be created here.</OA_CatalogUnavailable>
   <OA_NoSpawnSpace>There is not enough space to drop this item.</OA_NoSpawnSpace>
   <OA_InvalidPawnTarget>This ability cannot affect that pawn.</OA_InvalidPawnTarget>
-  <OA_InvalidDestination>No safe teleport destination is available there.</OA_InvalidDestination>
+  <OA_CasterUnavailable>The implant bearer must be on a map or in a caravan.</OA_CasterUnavailable>
+  <OA_SwitchToWorldMap>Switch to world map</OA_SwitchToWorldMap>
+  <OA_PickDestinationMap>Choose a destination to open its local map.</OA_PickDestinationMap>
+  <OA_InvalidDestinationMap>No destination map is available there.</OA_InvalidDestinationMap>
+  <OA_PickTeleportCell>Choose the exact cell to teleport to.</OA_PickTeleportCell>
+  <OA_InvalidDestination>Select an unoccupied cell the bearer can stand on.</OA_InvalidDestination>
+  <OA_PickDropCell>Choose the exact drop pod landing cell.</OA_PickDropCell>
   <OA_NoDropSpace>Select an unblocked cell without a thick roof.</OA_NoDropSpace>
   <OA_AuxiliaryName>Auxiliary {0}</OA_AuxiliaryName>
   <OA_RobotShutdown>{0} has completed its service and shut down.</OA_RobotShutdown>

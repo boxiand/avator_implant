@@ -226,9 +226,10 @@ public sealed class ImplantSmokeTests : GameComponent
             && other.Ideo == Faction.OfPlayer.ideos.PrimaryIdeo,
             "Convert Allegiance did not recruit the target, remove its raid AI, and align its Ideoligion.");
 
-        IntVec3 cell = CellFinder.RandomClosewalkCellNear(map.Center, map, 20,
-            candidate => candidate.GetRoof(map)?.isThickRoof != true);
-        Require(Get("DeployDropRobot").Activate(cell, LocalTargetInfo.Invalid), "Deploy Drop Robot could not be cast.");
+        var drop = (DeployDropRobotAbility)Get("DeployDropRobot");
+        Require(CellFinder.TryFindRandomCell(map, candidate => drop.CanApplyOn(candidate), out IntVec3 cell),
+            "The home map has no valid drop cell.");
+        Require(drop.Activate(cell, LocalTargetInfo.Invalid), "Deploy Drop Robot could not be cast.");
         Pawn robot = null;
         for (int i = 0; i < 250 && robot == null; i++)
         {
@@ -283,16 +284,91 @@ public sealed class ImplantSmokeTests : GameComponent
             "Retirement did not preserve dropped gear and destroy replacement gear still on the robot.");
         TestRobotLoadouts(service, map, cell);
 
-        Ability teleport = Get("WorldTeleport");
-        Require(teleport is WorldTeleportAbility, "The world teleport ability was not granted.");
-        Require(teleport.Activate(new GlobalTargetInfo(map.Parent)) && pawn.Map == map,
-            "World Teleport could not move the same pawn to a loaded destination.");
+        TestMapDestinations(pawn, other, (WorldTeleportAbility)Get("WorldTeleport"), drop);
+    }
+
+    private static void TestMapDestinations(Pawn pawn, Pawn other, WorldTeleportAbility teleport, DeployDropRobotAbility drop)
+    {
+        Map map = pawn.Map;
+        foreach (ArtifactMapAbility ability in new ArtifactMapAbility[] { teleport, drop })
+        {
+            CameraJumper.TryShowWorld();
+            ability.GetGizmos().OfType<Command_ArtifactMap>().Single().ProcessInput(null);
+            Require(Find.CurrentMap == map && WorldRendererUtility.DrawingMap && Find.Targeter.IsTargeting,
+                $"{ability.def.label} did not start by picking a cell on the current map.");
+            ability.BeginWorldTargeting();
+            Require(WorldRendererUtility.WorldSelected && Find.WorldTargeter.IsTargeting && !Find.Targeter.IsTargeting,
+                $"{ability.def.label} did not switch from local to world targeting.");
+            IntVec3 origin = pawn.Position;
+            Require(ability.Activate(new GlobalTargetInfo(map.Parent)) && WorldRendererUtility.DrawingMap
+                && Find.CurrentMap == map && Find.Targeter.IsTargeting && pawn.Position == origin,
+                $"{ability.def.label} did not reopen the loaded map for cell selection without moving the bearer.");
+            Find.WorldTargeter.StopTargeting();
+            Find.Targeter.StopTargeting();
+        }
+
+        Require(!teleport.Activate(other.Position, LocalTargetInfo.Invalid), "Teleport accepted an occupied cell.");
+        foreach (RoofDef roof in new[] { RoofDefOf.RoofConstructed, RoofDefOf.RoofRockThick })
+        {
+            IntVec3 covered = map.AllCells.First(cell => cell.Standable(map) && cell.GetFirstPawn(map) == null);
+            RoofDef originalRoof = covered.GetRoof(map);
+            try
+            {
+                map.roofGrid.SetRoof(covered, roof);
+                map.fogGrid.Refog(CellRect.SingleCell(covered));
+                if (roof.isThickRoof)
+                    Require(!drop.Activate(covered, LocalTargetInfo.Invalid) && covered.Fogged(map),
+                        "A rejected drop under overhead mountain revealed fog.");
+                Require(teleport.Activate(covered, LocalTargetInfo.Invalid) && pawn.Map == map && pawn.Position == covered
+                    && !covered.Fogged(map), $"Teleport did not land on and reveal the exact cell under {roof.label}.");
+            }
+            finally
+            {
+                map.roofGrid.SetRoof(covered, originalRoof);
+            }
+        }
+
         PlanetTile freeTile = Enumerable.Range(0, Find.WorldGrid.TilesCount)
             .Select(index => new PlanetTile(index, map.Tile.Layer))
-            .First(tile => Find.WorldObjects.MapParentAt(tile) == null && WorldTeleportAbility.IsDestination(new GlobalTargetInfo(tile)));
-        bool campArrival = teleport.Activate(new GlobalTargetInfo(freeTile));
-        Require(campArrival && pawn.Map.Tile == freeTile && pawn.Map.Parent is Camp,
-            $"World Teleport did not generate a temporary camp at {freeTile}: arrived={campArrival}, pawn map={pawn.Map?.Tile}, parent={pawn.Map?.Parent?.GetType().Name}.");
+            .First(tile => Find.WorldObjects.MapParentAt(tile) == null && teleport.CanApplyOn(new GlobalTargetInfo(tile)));
+        Require(!drop.CanApplyOn(new GlobalTargetInfo(freeTile)), "Deployment offered to create a camp on an empty tile.");
+        // Run the generation callback directly: headless mode cannot draw the long event's loading dialog.
+        teleport.GenerateAndPickCell(new GlobalTargetInfo(freeTile));
+        Map camp = Find.CurrentMap;
+        Require(camp?.Tile == freeTile && camp.Parent is Camp && pawn.Map == map
+            && Find.Targeter.IsTargeting && Find.TickManager.Paused,
+            "World Teleport did not open and retain the generated camp while waiting for a cell.");
+
+        Require(CellFinder.TryFindRandomCell(camp, cell => !cell.Roofed(camp) && cell.GetThingList(camp).Count == 0
+            && DropCellFinder.IsGoodDropSpot(cell, camp, allowFogged: true, canRoofPunch: true), out IntVec3 landing),
+            "The camp has no open cell for the remote pod test.");
+        IntVec3 distantCell = camp.AllCells.First(cell => cell.Standable(camp) && cell.DistanceToSquared(landing) > 400f);
+        camp.fogGrid.Refog(CellRect.SingleCell(landing));
+        camp.fogGrid.Refog(CellRect.SingleCell(distantCell));
+        Require(drop.Activate(new GlobalTargetInfo(camp.Parent)) && Find.Targeter.IsTargeting && landing.Fogged(camp),
+            "Drop Robot did not open the remote map for cell selection without revealing its fog.");
+        Require(drop.TryUseCell(camp, landing), "Drop Robot rejected an open cell on a remote map.");
+        Require(!landing.Fogged(camp) && distantCell.Fogged(camp)
+            && !camp.mapPawns.AllPawnsSpawned.Any(DropRobotService.IsRobot),
+            "Drop Robot did not clear just the landing area's fog before the robot arrived.");
+        Find.Targeter.StopTargeting();
+        Pawn deployed = null;
+        for (int i = 0; i < 250 && deployed == null; i++)
+        {
+            Find.TickManager.DoSingleTick();
+            deployed = camp.mapPawns.AllPawnsSpawned.FirstOrDefault(DropRobotService.IsRobot);
+        }
+        Require(deployed != null && deployed.Position == landing && pawn.Map == map && Find.Maps.Contains(camp),
+            "The pod did not land on the chosen remote cell without moving the bearer.");
+
+        Require(teleport.Activate(new GlobalTargetInfo(camp.Parent)) && Find.Targeter.IsTargeting,
+            "Teleport did not return to picking a cell on the camp map.");
+        IntVec3 arrival = CellFinder.RandomClosewalkCellNear(landing, camp, 10,
+            cell => cell != landing && cell.GetFirstPawn(camp) == null);
+        Require(teleport.TryUseCell(camp, arrival) && pawn.Map == camp && pawn.Position == arrival,
+            "Teleport did not move the bearer to the exact chosen cell in the camp.");
+        Find.Targeter.StopTargeting();
+        DropRobotService.Retire(deployed);
     }
 
     private static bool HasXenogenePower(Pawn robot) => robot.genes.Xenogenes.Any(gene => gene.Active
@@ -358,6 +434,7 @@ public sealed class ImplantSmokeTests : GameComponent
         AbilityDef create = DefDatabase<AbilityDef>.GetNamed("OA_CreateAnything");
         AbilityDef teleport = DefDatabase<AbilityDef>.GetNamed("OA_WorldTeleport");
         Require(bearer.Map.Parent is Camp && bearer.abilities.GetAbility(teleport) is WorldTeleportAbility
+            && bearer.abilities.GetAbility(ArtifactDefOf.OA_DeployDropRobot) is DeployDropRobotAbility
             && bearer.abilities.GetAbility(create)?.GetGizmos().OfType<Command_ArtifactCatalog>().Any() == true,
             "Reload did not preserve the bearer, destination, and custom abilities.");
         Require(bearer.abilities.AllAbilitiesForReading.Count(ability => ability is SovereignAbility) == 8

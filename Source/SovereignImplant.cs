@@ -11,6 +11,7 @@ public static class ArtifactDefOf
     public static ThingDef OA_SovereignImplant;
     public static HediffDef OA_SovereignImplantHediff;
     public static HediffDef OA_SupermanBoost;
+    public static AbilityDef OA_DeployDropRobot;
     public static PawnKindDef OA_AuxiliaryRobot;
     public static XenotypeDef OA_AuxiliaryXenoform;
 
@@ -41,6 +42,13 @@ public sealed class SovereignImplantState : GameComponent
     public override void LoadedGame()
     {
         loadTimestamp = Stopwatch.GetTimestamp();
+        // Older saves serialized Drop Robot as a plain SovereignAbility.
+        AbilityDef drop = ArtifactDefOf.OA_DeployDropRobot;
+        if (bearer?.abilities?.GetAbility(drop)?.GetType() == typeof(SovereignAbility))
+        {
+            bearer.abilities.RemoveAbility(drop);
+            bearer.abilities.GainAbility(drop);
+        }
         if (bearer is { Dead: false })
             RestorePsylink(bearer);
     }

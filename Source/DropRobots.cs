@@ -8,24 +8,20 @@ using Verse;
 
 namespace OmnipotentArtifact;
 
-public sealed class DeployDropRobotEffect : CompAbilityEffect
+public sealed class DeployDropRobotAbility : ArtifactMapAbility
 {
-    public override bool Valid(LocalTargetInfo target, bool throwMessages = false)
-    {
-        Map map = parent.pawn.Map;
-        if (map != null && target.Cell.InBounds(map) && target.Cell.Standable(map)
-            && target.Cell.GetRoof(map)?.isThickRoof != true)
-            return true;
-        if (throwMessages)
-            Messages.Message("OA_NoDropSpace".Translate(), MessageTypeDefOf.RejectInput, historical: false);
-        return false;
-    }
+    public DeployDropRobotAbility(Pawn pawn) : base(pawn) { }
 
-    public override void Apply(LocalTargetInfo target, LocalTargetInfo dest)
-    {
-        if (Valid(target, true))
-            Verse.Current.Game.GetComponent<DropRobotService>().Deploy(parent.pawn.Map, target.Cell);
-    }
+    public DeployDropRobotAbility(Pawn pawn, AbilityDef def) : base(pawn, def) { }
+
+    protected override string CellPromptKey => "OA_PickDropCell";
+    protected override string InvalidCellKey => "OA_NoDropSpace";
+
+    protected override bool IsValidCell(Map map, IntVec3 cell) => DropCellFinder.IsGoodDropSpot(cell, map,
+        allowFogged: true, canRoofPunch: true) && cell.GetFirstPawn(map) == null;
+
+    protected override void ApplyToCell(Map map, IntVec3 cell) =>
+        Verse.Current.Game.GetComponent<DropRobotService>().Deploy(map, cell);
 }
 
 public sealed class DropRobotService : GameComponent
@@ -61,7 +57,8 @@ public sealed class DropRobotService : GameComponent
     internal Pawn Deploy(Map map, IntVec3 cell)
     {
         var request = new PawnGenerationRequest(ArtifactDefOf.OA_AuxiliaryRobot, Faction.OfPlayer,
-            tile: map.Tile, forceGenerateNewPawn: true, allowAddictions: false, allowPregnant: false,
+            tile: map.Tile, forceGenerateNewPawn: true, canGeneratePawnRelations: false,
+            allowAddictions: false, allowPregnant: false,
             mustBeCapableOfViolence: true, forcedXenotype: ArtifactDefOf.OA_AuxiliaryXenoform,
             developmentalStages: DevelopmentalStage.Adult);
         Pawn robot = PawnGenerator.GeneratePawn(request);
