@@ -154,8 +154,58 @@ public sealed class ImplantSmokeTests : GameComponent
         Require(!pawn.Dead && pawn.Spawned && SovereignImplantState.Protects(pawn), "Emergency resurrection did not revive the same protected pawn.");
         Require(Math.Abs(pawn.needs.rest.CurLevel - 0.36f) < 0.001f, "Revival filled Rest.");
 
+        TestGravshipLaunch(pawn);
         TestAbilities(pawn, other);
     }
+
+    private static void TestGravshipLaunch(Pawn bearer)
+    {
+        Map map = bearer.Map;
+        IntVec3 originalPosition = bearer.Position;
+        WorldComponent_GravshipController controller = Find.GravshipController;
+        var hasAnchor = AccessTools.FieldRefAccess<WorldComponent_GravshipController, bool>("mapHasGravAnchor");
+        var separateShip = AccessTools.Method(typeof(WorldComponent_GravshipController), "RemoveGravshipFromMap");
+        var resetCutscene = AccessTools.Method(typeof(WorldComponent_GravshipController), "ResetCutscene");
+        var capture = AccessTools.Method(typeof(GravshipCapturer), nameof(GravshipCapturer.BeginGravshipRender));
+        var smoke = new Harmony("box10199.omnipotentartifact.smoke.gravship");
+        smoke.Patch(capture, prefix: new HarmonyMethod(typeof(ImplantSmokeTests), nameof(SkipGravshipRender)));
+        try
+        {
+            Require(!map.listerThings.AnyThingWithDef(ThingDefOf.GravAnchor), "The launch fixture already has a grav anchor.");
+            foreach (bool aboard in new[] { true, false })
+            {
+                Require(CellFinder.TryFindRandomCell(map, center => center.InBounds(map, 6)
+                    && CellRect.CenteredOn(center, 5).Cells.All(cell => cell.Standable(map)
+                        && cell.GetEdifice(map) == null && cell.GetFirstPawn(map) == null && !cell.Roofed(map)),
+                    out IntVec3 center), "No clear area for a test gravship.");
+                foreach (IntVec3 cell in CellRect.CenteredOn(center, 4))
+                    map.terrainGrid.SetFoundation(cell, TerrainDefOf.Substructure);
+                var engine = (Building_GravEngine)GenSpawn.Spawn(ThingDefOf.GravEngine, center, map);
+                GenSpawn.Spawn(ThingDefOf.PilotConsole, center + IntVec3.East * 3, map);
+                bearer.Position = center + IntVec3.North * (aboard ? 3 : 5);
+
+                controller.InitiateTakeoff(engine, map.Tile);
+                var ship = (Gravship)separateShip.Invoke(controller, new object[] { engine });
+                Require(ship.ContainsPawn(bearer) == aboard, "RimWorld did not separate the test ship as arranged.");
+                Require(hasAnchor(controller) == !aboard, aboard
+                    ? "The launch tile would be preserved even though the implant bearer left aboard the ship."
+                    : "The launch tile would be destroyed even though the implant bearer stayed on the ground.");
+
+                if (aboard)
+                    GenSpawn.Spawn(bearer, originalPosition, map);
+                else
+                    bearer.Position = originalPosition;
+                Current.Game.Gravship = null;
+            }
+        }
+        finally
+        {
+            resetCutscene.Invoke(controller, null);
+            smoke.Unpatch(capture, HarmonyPatchType.Prefix, smoke.Id);
+        }
+    }
+
+    private static bool SkipGravshipRender() => false;
 
     private static void TestAbilities(Pawn pawn, Pawn other)
     {

@@ -258,12 +258,12 @@ internal static class MetalhorrorEmergenceProtection
         !SovereignImplantState.Protects(__instance.pawn);
 }
 
-[HarmonyPatch(typeof(WorldComponent_GravshipController), nameof(WorldComponent_GravshipController.InitiateTakeoff))]
+[HarmonyPatch(typeof(WorldComponent_GravshipController), "RemoveGravshipFromMap")]
 internal static class GravAnchorProtection
 {
-    private static void Postfix(Building_GravEngine engine, ref bool ___mapHasGravAnchor)
+    private static void Postfix(Gravship __result, Map ___map, ref bool ___mapHasGravAnchor)
     {
-        if (SovereignImplantState.Current?.BearerMap == engine.Map)
+        if (__result != null && ___map != null && SovereignImplantState.Current?.BearerMap == ___map)
             ___mapHasGravAnchor = true;
     }
 }

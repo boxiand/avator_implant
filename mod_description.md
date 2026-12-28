@@ -22,7 +22,7 @@ The implant grants its abilities through RimWorld's standard health-effect syste
 | **Needs** | Hunger, recreation, comfort, and mood stay at 100%. Rest drains and recovers normally, so the implanted colonist still needs to sleep. |
 | **Fast learner** | Grants +75 percentage points to Global Learning Factor, the same bonus as vanilla Fast Learner. The colonist keeps their existing traits. |
 | **Absolute obedience** | The implanted colonist stays under player control and never betrays the colony, deserts, turns wild, or switches factions involuntarily. Mental breaks, berserk states, social fights, panic, and EMP or psycast stuns are blocked. Adult carriers ignore work refusals, including backstory restrictions, but still need normal sleep and cannot execute impossible orders. Player-directed travel and routine job requirements such as reaching a target still apply. |
-| **Map preservation** | With Odyssey, the implanted colonist acts like a grav anchor while on a map. A ship can launch from that map without causing it to be destroyed. |
+| **Map preservation** | With Odyssey, the implanted colonist acts like a grav anchor only if they stay behind on the launch map. If they leave aboard the ship, normal tile destruction rules apply. |
 | **Infinite psychic power** | With Royalty, grants level 6 Psylink, keeps Psyfocus at 100%, and keeps Neural Heat at zero. |
 | **Hauling and caravan capacity** | Grants at least 100 kg of carrying capacity both for on-map hauling and in world-map caravans. |
 | **Mechanitor support** | Grants +30 Mech Bandwidth to support controlled mechanoids when the colonist is a Mechanitor (Biotech). |
