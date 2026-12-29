@@ -44,17 +44,17 @@ public abstract class ArtifactPawnEffect : CompAbilityEffect
     }
 }
 
-public sealed class AbsoluteStunEffect : ArtifactPawnEffect
+public sealed class AbsoluteParalysisEffect : ArtifactPawnEffect
 {
-    internal const int DurationTicks = 60 * 60;
-
     protected override bool CanTargetPawn(Pawn target) => base.CanTargetPawn(target)
-        && !SovereignImplantState.Protects(target);
+        && (target.RaceProps.Humanlike || target.RaceProps.Animal || target.RaceProps.IsMechanoid)
+        && !target.IsEntity && !SovereignImplantState.Protects(target) && !target.kindDef.forceDeathOnDowned
+        && !(target.RaceProps.alwaysAwake && target.RaceProps.doesntMove);
 
     public override void Apply(LocalTargetInfo target, LocalTargetInfo dest)
     {
         if (Valid(target, true))
-            target.Pawn.stances.stunner.StunFor(DurationTicks, parent.pawn);
+            target.Pawn.health.AddHediff(ArtifactDefOf.OA_AbsoluteParalysis);
     }
 }
 

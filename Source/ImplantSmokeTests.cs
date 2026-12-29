@@ -229,16 +229,16 @@ public sealed class ImplantSmokeTests : GameComponent
             "A catalog weapon did not spawn with Legendary quality.");
         Require(!ArtifactCatalog.IsCatalogItem(ArtifactDefOf.OA_SovereignImplant), "The catalog included the unique implant.");
 
-        Ability stun = Get("AbsoluteStun");
+        Ability paralysis = Get("AbsoluteStun");
         other.abilities ??= new Pawn_AbilityTracker(other);
-        Require(other.abilities.GetAbility(stun.def) == null && !ArtifactCatalog.CanCreate(other),
+        Require(other.abilities.GetAbility(paralysis.def) == null && !ArtifactCatalog.CanCreate(other),
             "An unimplanted colonist received an implant ability.");
-        other.abilities.GainAbility(stun.def);
-        Ability unauthorized = other.abilities.GetAbility(stun.def);
+        other.abilities.GainAbility(paralysis.def);
+        Ability unauthorized = other.abilities.GetAbility(paralysis.def);
         Require(!unauthorized.CanCast && !unauthorized.GetGizmos().Any()
             && !unauthorized.Activate(other, LocalTargetInfo.Invalid), "A debug-granted ability was usable without the implant.");
-        other.abilities.RemoveAbility(stun.def);
-        Require(stun.Activate(other, LocalTargetInfo.Invalid) && other.stances.stunner.Stunned, "Absolute Stun did not immobilize its target.");
+        other.abilities.RemoveAbility(paralysis.def);
+        TestParalysis(paralysis, other);
 
         other.needs.rest.CurLevel = 0.25f;
         Ability heal = Get("CompleteRestoration");
@@ -335,6 +335,48 @@ public sealed class ImplantSmokeTests : GameComponent
         TestRobotLoadouts(service, map, cell);
 
         TestMapDestinations(pawn, other, (WorldTeleportAbility)Get("WorldTeleport"), drop);
+    }
+
+    private static void TestParalysis(Ability ability, Pawn target)
+    {
+        HediffDef paralysis = ArtifactDefOf.OA_AbsoluteParalysis;
+        var effect = ability.EffectComps.OfType<AbsoluteParalysisEffect>().Single();
+        Require(!effect.Valid(new LocalTargetInfo(ability.pawn)), "The bearer was eligible for paralysis.");
+
+        int injuries = target.health.hediffSet.hediffs.Count(hediff => hediff is Hediff_Injury);
+        Require(ability.Activate(target, LocalTargetInfo.Invalid) && target.Downed && !target.Dead
+            && !target.health.CanCrawl && !target.stances.stunner.Stunned
+            && target.health.hediffSet.hediffs.Count(hediff => hediff is Hediff_Injury) == injuries,
+            "Absolute Paralysis did not safely down and immobilize the target.");
+
+        target.health.HealthTick();
+        Require(ability.Activate(target, LocalTargetInfo.Invalid)
+            && target.health.hediffSet.hediffs.Count(hediff => hediff.def == paralysis) == 1,
+            "Recasting Absolute Paralysis stacked health effects.");
+        for (int i = 0; i < 3599; i++)
+            target.health.HealthTick();
+        Require(target.Downed && target.health.hediffSet.HasHediff(paralysis),
+            "Absolute Paralysis expired before 60 seconds after recasting.");
+        target.health.HealthTick();
+        Require(!target.Downed && !target.Dead && !target.health.hediffSet.HasHediff(paralysis),
+            "The target did not recover when the 60-second paralysis expired.");
+
+        Map map = target.Map;
+        foreach (var (kind, faction) in new[] { ("Hare", (Faction)null), ("Mech_Militor", Faction.OfMechanoids) })
+        {
+            Pawn extra = PawnGenerator.GeneratePawn(DefDatabase<PawnKindDef>.GetNamed(kind), faction);
+            GenSpawn.Spawn(extra, CellFinder.RandomClosewalkCellNear(target.Position, map, 10), map);
+            try
+            {
+                Require(ability.verb.ValidateTarget(new LocalTargetInfo(extra), showMessages: false)
+                    && ability.Activate(extra, LocalTargetInfo.Invalid) && extra.Downed && !extra.Dead,
+                    $"Absolute Paralysis did not safely down the {kind} target.");
+            }
+            finally
+            {
+                extra.Destroy();
+            }
+        }
     }
 
     private static void TestMapDestinations(Pawn pawn, Pawn other, WorldTeleportAbility teleport, DeployDropRobotAbility drop)

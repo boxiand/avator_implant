@@ -10,6 +10,7 @@ public static class ArtifactDefOf
 {
     public static ThingDef OA_SovereignImplant;
     public static HediffDef OA_SovereignImplantHediff;
+    public static HediffDef OA_AbsoluteParalysis;
     public static HediffDef OA_SupermanBoost;
     public static AbilityDef OA_DeployDropRobot;
     public static PawnKindDef OA_AuxiliaryRobot;

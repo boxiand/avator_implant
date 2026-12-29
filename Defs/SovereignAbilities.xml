@@ -40,11 +40,12 @@
   </AbilityDef>
   <AbilityDef ParentName="OA_AbilityBase">
     <defName>OA_AbsoluteStun</defName>
-    <label>absolute stun</label>
+    <label>absolute paralysis</label>
     <iconPath>UI/Abilities/Stun</iconPath>
-    <description>Paralyze a target pawn for 60 in-game seconds regardless of psychic sensitivity.</description>
+    <description>Incapacitate a human, animal, or mechanoid for 60 in-game seconds without dealing damage, regardless of psychic sensitivity. Use normal capture or execution orders on eligible downed targets.</description>
+    <verbProperties><targetParams><canTargetEntities>false</canTargetEntities></targetParams></verbProperties>
     <comps>
-      <li Class="CompProperties_AbilityEffect"><compClass>OmnipotentArtifact.AbsoluteStunEffect</compClass></li>
+      <li Class="CompProperties_AbilityEffect"><compClass>OmnipotentArtifact.AbsoluteParalysisEffect</compClass></li>
     </comps>
   </AbilityDef>
   <AbilityDef ParentName="OA_AbilityBase">
@@ -103,6 +104,29 @@
       </li>
     </comps>
   </AbilityDef>
+
+  <HediffDef>
+    <defName>OA_AbsoluteParalysis</defName>
+    <label>paralyzed</label>
+    <description>Temporarily incapacitated by Absolute Paralysis.</description>
+    <hediffClass>HediffWithComps</hediffClass>
+    <maxSeverity>1</maxSeverity>
+    <preventsCrawling>true</preventsCrawling>
+    <comps>
+      <li Class="HediffCompProperties_Disappears">
+        <disappearsAfterTicks>3600</disappearsAfterTicks>
+        <showRemainingTime>true</showRemainingTime>
+      </li>
+    </comps>
+    <stages>
+      <li>
+        <capMods>
+          <li><capacity>Consciousness</capacity><setMax>0.1</setMax></li>
+          <li><capacity>Moving</capacity><setMax>0</setMax></li>
+        </capMods>
+      </li>
+    </stages>
+  </HediffDef>
 
   <HediffDef>
     <defName>OA_SupermanBoost</defName>
